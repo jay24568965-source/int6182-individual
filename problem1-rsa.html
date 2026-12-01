@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem 1: RSA — INT6182 Individual Assessment</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site">
+    <div class="wrap">
+      <p class="kicker">The Education University of Hong Kong · Department of Mathematics and Information Technology</p>
+      <h1>When an RSA key goes wrong in a school system</h1>
+      <p class="meta">INT6182 Individual Assessment · Problem 1: RSA · SU JUNHUA · Student ID 11750909</p>
+    </div>
+  </header>
+  <nav aria-label="Main">
+    <div class="wrap">
+      <a href="index.html">Overview</a>
+      <a href="problem1-rsa.html" aria-current="page">Problem 1: RSA</a>
+      <a href="references.html">References</a>
+    </div>
+  </nav>
+  <main class="wrap" id="content">
+    <h2>Problem 1: RSA</h2>
+    <p>RSA is a public-key cryptosystem (Rivest et al., 1978). Two large primes p and q give the modulus n = p q. The value z = (p − 1)(q − 1), which is Euler’s totient φ(n), is used to choose the public exponent e and the private exponent d so that</p>
+    <p class="eq">(e · d) mod ((p − 1)(q − 1)) = 1.</p>
+    <p>In other words, d is the modular multiplicative inverse of e modulo z, and it exists only when gcd(e, z) = 1 (Li, 2026b).</p>
+
+    <div class="scene">
+      <p class="k">How this appears in a school system</p>
+      <p>On EdU Link, the school’s public key (n<sub>s</sub>, e<sub>s</sub>) is used by parents to check a signature, and a parent’s public key (n<sub>r</sub>, e<sub>r</sub>) is used by the school to encrypt the signed report. A mistake in choosing e, in computing d, or in the order and size of the two moduli, would mean that reports cannot be issued or cannot be opened at home.</p>
+    </div>
+
+    <ul class="toc" aria-label="Questions on this page">
+      <li><a href="#q1">(1) Even e</a></li>
+      <li><a href="#q2">(2) Finding d</a></li>
+      <li><a href="#q3">(3) Encrypt and decrypt</a></li>
+      <li><a href="#q4">(4) Sign-then-encrypt</a></li>
+    </ul>
+
+    <h2 class="qid" id="q1">(1) Why can’t e be 2 or other even numbers?</h2>
+    <div class="cause">
+      <p class="k">Cause</p>
+      <p>If the school’s public exponent is not coprime with z, no inverse d exists and the EdU Link key pair cannot be formed. Term reports could not be signed at all.</p>
+    </div>
+    <p>The primes p and q used in RSA are odd (other than the unused case of 2). Therefore p − 1 and q − 1 are even, and z = (p − 1)(q − 1) is even. Any even candidate for e shares the factor 2 with z, so</p>
+    <p class="eq">gcd(e, z) ≥ 2 ≠ 1.</p>
+    <p>The inverse of e modulo z therefore does not exist, and no integer d can satisfy (e · d) mod z = 1. That is why e cannot be 2 or any other even number. In practice e is chosen to be an odd integer that is coprime with z. Common choices are Fermat primes, especially e = 65537, and sometimes e = 3 in simple examples; both are odd (Li, 2026b; Moriarty et al., 2016).</p>
+    <p>There is a further practical reason not to treat every odd e as equally safe. A very small public exponent such as e = 3 can be vulnerable to low-public-exponent attacks if messages are not padded (Boneh, 1999). This is why 65537 is preferred in real implementations: it is odd and coprime with z when chosen correctly, and it avoids the smallest Fermat prime.</p>
+    <div class="demo" id="e-demo">
+      <h3>Try it: does this e work with the classroom modulus?</h3>
+      <p>Using the later example p = 31, q = 11, we have z = 300. Enter a public exponent, or use a preset, to test whether d exists. This is a teaching example only; a real school key would use a much larger n.</p>
+      <form id="e-form" class="row" action="#">
+        <label for="e-input">e =</label>
+        <input id="e-input" name="e" type="number" min="2" step="1" value="2">
+        <button type="submit">Check</button>
+      </form>
+      <div class="row presets">
+        <button type="button" data-e="2">e = 2 (even)</button>
+        <button type="button" data-e="4">e = 4 (even)</button>
+        <button type="button" data-e="3">e = 3</button>
+        <button type="button" data-e="7">e = 7 (this assignment)</button>
+      </div>
+      <div id="e-out" class="out" role="status">Choose a value of e to see whether gcd(e, 300) = 1 and whether d exists.</div>
+    </div>
+    <p class="ans">Answer: e must be coprime with z. An even e cannot be, because z is even, so d would not exist.</p>
+    <div class="defence">
+      <p class="k">Defence</p>
+      <p>When generating the school’s RSA key, allow only odd e with gcd(e, z) = 1. Prefer e = 65537, and refuse even values (or any value that is not coprime with z) before the key is issued to EdU Link (Moriarty et al., 2016).</p>
+    </div>
+
+    <h2 class="qid" id="q2">(2) Which a and b should be set so that x becomes d?</h2>
+    <div class="cause">
+      <p class="k">Cause</p>
+      <p>The lectures show how to choose e, but not the explicit recovery of d. If the school IT team fed the Extended Euclid algorithm the inputs in the wrong order, the inverse would appear as y rather than as x, and the private key could be recorded incorrectly.</p>
+    </div>
+    <p>The Extended Euclid algorithm, an extension of the GCD algorithm in Lecture 3, returns integers x and y such that</p>
+    <p class="eq">a · x + b · y = gcd(a, b)</p>
+    <p>(Li, 2026a). If gcd(a, b) = 1, then a · x ≡ 1 (mod b), so x is the multiplicative inverse of a modulo b. In RSA we need exactly</p>
+    <p class="eq">e · d ≡ 1 (mod z), &nbsp; where z = (p − 1)(q − 1).</p>
+    <p>So we set <strong>a = e</strong> and <strong>b = z = (p − 1)(q − 1)</strong>. Then gcd(a, b) = 1 (by the choice of e), and the output x is d. If the two inputs were swapped, the inverse would appear as y, not as x.</p>
+    <p>As a check with the numbers in question (3), take a = 7 and b = 300:</p>
+    <p class="eq">300 = 42 · 7 + 6<br>7 = 1 · 6 + 1<br>6 = 6 · 1 + 0</p>
+    <p>Working backwards, 1 = 7 − 1 · 6 and 6 = 300 − 42 · 7, so</p>
+    <p class="eq">1 = 7 − 1 · (300 − 42 · 7) = 43 · 7 + (−1) · 300.</p>
+    <p>Hence x = 43, which is exactly the given d. This confirms that a = e and b = z are the correct inputs.</p>
+    <p class="ans">Answer: a = e and b = (p − 1)(q − 1). The algorithm’s x is then d.</p>
+    <div class="defence">
+      <p class="k">Defence</p>
+      <p>Document the input order (a = e, b = z), test that e · d ≡ 1 (mod z) before the private key is stored, and never publish z or d. The school’s private key should be held in a hardware or similarly protected module (National Institute of Standards and Technology, 2023).</p>
+    </div>
+
+    <h2 class="qid" id="q3">(3) Encryption and decryption with repeated squaring</h2>
+    <div class="cause">
+      <p class="k">Cause</p>
+      <p>A reporting system must both encrypt and decrypt correctly. If modular exponentiation is computed carelessly, a report could be issued with the wrong ciphertext, or a parent would not recover the original marks.</p>
+    </div>
+    <p>Given p = 31, q = 11, e = 7, d = 43 and plaintext M = 4 (a stand-in for a short coded report), first form the public modulus and check the key pair:</p>
+    <p class="eq">n = p · q = 31 · 11 = 341<br>z = (31 − 1)(11 − 1) = 30 · 10 = 300<br>e · d = 7 · 43 = 301, and 301 = 1 · 300 + 1, so (e · d) mod z = 1.</p>
+    <p>The RSA operations are C = M<sup>e</sup> mod n and M = C<sup>d</sup> mod n (Rivest et al., 1978). Both exponents are evaluated with the repeated squaring algorithm from Lecture 3, slide 27: square the base repeatedly to obtain the powers M<sup>2<sup>k</sup></sup>, then multiply together the powers whose bits appear in the binary form of the exponent (Li, 2026a).</p>
+
+    <h3>Ciphertext C = 4<sup>7</sup> mod 341</h3>
+    <p>The exponent 7 in binary is 111<sub>2</sub>, that is 4 + 2 + 1. The successive squares of 4 modulo 341 are:</p>
+    <table>
+      <thead><tr><th>Power</th><th>Calculation</th><th>Result modulo 341</th></tr></thead>
+      <tbody>
+        <tr><td>4<sup>1</sup></td><td>4</td><td>4</td></tr>
+        <tr><td>4<sup>2</sup></td><td>4 · 4 = 16</td><td>16</td></tr>
+        <tr><td>4<sup>4</sup></td><td>16 · 16 = 256</td><td>256</td></tr>
+      </tbody>
+    </table>
+    <figure class="diagram" aria-label="Repeated squaring for 4 to the power 7 modulo 341">
+  <svg viewBox="0 0 840 230" role="img" aria-labelledby="sq-title sq-cap">
+    <title id="sq-title">Repeated squaring used to compute 4 to the 7th modulo 341</title>
+    <rect x="20" y="30" width="150" height="70" fill="#fffdf8" stroke="#1e3a5f" stroke-width="2"/>
+    <text x="95" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#1e3a5f">4¹ ≡ 4</text>
+    <text x="95" y="82" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#5b6573">bit 2⁰ = 1</text>
+    <path d="M175 65 H230" stroke="#8a5a1e" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="202" y="52" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#8a5a1e">square</text>
+    <rect x="230" y="30" width="160" height="70" fill="#fffdf8" stroke="#1e3a5f" stroke-width="2"/>
+    <text x="310" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#1e3a5f">4² ≡ 16</text>
+    <text x="310" y="82" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#5b6573">bit 2¹ = 1</text>
+    <path d="M390 65 H445" stroke="#8a5a1e" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="417" y="52" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#8a5a1e">square</text>
+    <rect x="445" y="30" width="170" height="70" fill="#fffdf8" stroke="#1e3a5f" stroke-width="2"/>
+    <text x="530" y="60" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#1e3a5f">4⁴ ≡ 256</text>
+    <text x="530" y="82" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#5b6573">bit 2² = 1</text>
+    <path d="M95 100 V145 H250" stroke="#1e3a5f" stroke-width="1.6" fill="none"/>
+    <path d="M310 100 V145" stroke="#1e3a5f" stroke-width="1.6"/>
+    <path d="M530 100 V145 H360" stroke="#1e3a5f" stroke-width="1.6" fill="none" marker-end="url(#arr2)"/>
+    <rect x="200" y="155" width="360" height="55" fill="#efeae0" stroke="#1e3a5f" stroke-width="2"/>
+    <text x="380" y="178" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#1e3a5f">256 × 16 × 4 ≡ 16 (mod 341)</text>
+    <text x="380" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#5b6573">7 = 111₂ = 4 + 2 + 1, so C = 16</text>
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#8a5a1e"/></marker>
+      <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1e3a5f"/></marker>
+    </defs>
+  </svg>
+  <figcaption id="sq-cap">Figure 1. Repeated squaring for C = 4⁷ mod 341. Each arrow squares the previous power; the lower box multiplies the powers whose bits appear in 7.</figcaption>
+</figure>
+    <p>Therefore</p>
+    <p class="eq">C = 4<sup>7</sup> mod 341 = (4<sup>4</sup> · 4<sup>2</sup> · 4<sup>1</sup>) mod 341<br>= (256 · 16 · 4) mod 341.</p>
+    <ol class="steps">
+      <li>256 · 16 = 4096. Then 341 · 12 = 4092, so 4096 − 4092 = 4. Hence 256 · 16 ≡ 4 (mod 341).</li>
+      <li>4 · 4 = 16. Hence C ≡ 16 (mod 341).</li>
+    </ol>
+    <div class="demo">
+      <h3>Walk through the same calculation</h3>
+      <p id="sq-num">Step 1 of 7</p>
+      <div class="row">
+        <button type="button" id="sq-prev" class="secondary">Previous</button>
+        <button type="button" id="sq-next">Next step</button>
+        <button type="button" id="sq-reset" class="secondary">Reset</button>
+      </div>
+      <div id="sq-step" class="stepbox" role="status"></div>
+    </div>
+    <p class="ans">Ciphertext: C = 16.</p>
+
+    <h3>Plaintext M = 16<sup>43</sup> mod 341</h3>
+    <p>The exponent 43 in binary is 101011<sub>2</sub>, that is 32 + 8 + 2 + 1. The successive squares of 16 modulo 341 are:</p>
+    <table>
+      <thead><tr><th>Power</th><th>Calculation</th><th>Result modulo 341</th></tr></thead>
+      <tbody>
+        <tr><td>16<sup>1</sup></td><td>16</td><td>16</td></tr>
+        <tr><td>16<sup>2</sup></td><td>16 · 16 = 256</td><td>256</td></tr>
+        <tr><td>16<sup>4</sup></td><td>256 · 256 = 65536. &nbsp; 341 · 192 = 65472, and 65536 − 65472 = 64</td><td>64</td></tr>
+        <tr><td>16<sup>8</sup></td><td>64 · 64 = 4096. &nbsp; 341 · 12 = 4092, and 4096 − 4092 = 4</td><td>4</td></tr>
+        <tr><td>16<sup>16</sup></td><td>4 · 4 = 16</td><td>16</td></tr>
+        <tr><td>16<sup>32</sup></td><td>16 · 16 = 256</td><td>256</td></tr>
+      </tbody>
+    </table>
+    <p>Therefore</p>
+    <p class="eq">M = 16<sup>43</sup> mod 341 = (16<sup>32</sup> · 16<sup>8</sup> · 16<sup>2</sup> · 16<sup>1</sup>) mod 341<br>= (256 · 4 · 256 · 16) mod 341.</p>
+    <ol class="steps">
+      <li>256 · 4 = 1024. Then 341 · 3 = 1023, so 1024 − 1023 = 1. Hence 256 · 4 ≡ 1 (mod 341).</li>
+      <li>1 · 256 = 256.</li>
+      <li>256 · 16 = 4096 ≡ 4 (mod 341), as already computed above.</li>
+    </ol>
+    <p>The recovered plaintext is 4, which matches the original M and confirms the calculation. In the school story, the parent would recover the same report that the school sent.</p>
+    <p class="ans">Plaintext: M = 4.</p>
+    <div class="defence">
+      <p class="k">Defence</p>
+      <p>Use a tested modular-exponentiation routine (repeated squaring or an equivalent method) and verify decryption on a known test message before the key is used for live reports. In a real system, also apply a padding scheme such as OAEP rather than encrypting raw integers (Boneh, 1999; Moriarty et al., 2016). The numbers here are intentionally small so that every step can be shown by hand.</p>
+    </div>
+
+    <h2 class="qid" id="q4">(4) Why the sign-then-encrypt protocol does not work when n<sub>s</sub> &gt; n<sub>r</sub></h2>
+    <div class="cause">
+      <p class="k">Cause</p>
+      <p>EdU Link may try to sign a report with the school’s private key and then encrypt that signature with the parent’s public key, so that the parent can both read it and check who sent it. If the school’s modulus is larger than the parent’s, the signed value may not be a legal input to the second RSA step, and the parent will not recover the report.</p>
+    </div>
+    <p>Let (n<sub>s</sub>, e<sub>s</sub>) and d<sub>s</sub> be the sender’s (school’s) keys, and (n<sub>r</sub>, e<sub>r</sub>) and d<sub>r</sub> the receiver’s (parent’s) keys, with n<sub>s</sub> &gt; n<sub>r</sub>. The protocol is:</p>
+    <p class="eq">Sender: &nbsp; c = ((m<sup>d<sub>s</sub></sup> mod n<sub>s</sub>)<sup>e<sub>r</sub></sup>) mod n<sub>r</sub><br>
+    Receiver: decrypt c with d<sub>r</sub>, then “decrypt” again with (n<sub>s</sub>, e<sub>s</sub>).</p>
+    <p>The inner operation m<sup>d<sub>s</sub></sup> mod n<sub>s</sub> is a signature in the complete residue system {0, 1, …, n<sub>s</sub> − 1}. The outer operation then reduces that integer modulo n<sub>r</sub>. Because n<sub>s</sub> &gt; n<sub>r</sub>, the signed value may be larger than or equal to n<sub>r</sub>. Reducing it modulo n<sub>r</sub> is not one-to-one: several different residues modulo n<sub>s</sub> collapse to the same residue modulo n<sub>r</sub>, and the original signed integer is no longer uniquely determined. PKCS #1 likewise requires that the integer presented to RSA encryption be in the range 0 to n − 1 for that modulus (Moriarty et al., 2016).</p>
+    <figure class="diagram" aria-label="Why a signature modulo a larger n cannot be encrypted modulo a smaller n">
+  <svg viewBox="0 0 840 280" role="img" aria-labelledby="mod-title mod-cap">
+    <title id="mod-title">A signed value that fits in n s may not fit in the smaller modulus n r</title>
+    <text x="20" y="28" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a5f">Sender’s modulus: integers from 0 to nₛ − 1</text>
+    <rect x="20" y="40" width="800" height="44" fill="#efeae0" stroke="#1e3a5f" stroke-width="2"/>
+    <rect x="430" y="48" width="260" height="28" fill="#8a3b1e" opacity="0.85"/>
+    <text x="560" y="67" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#fffdf8">s = m^{dₛ} mod nₛ</text>
+    <text x="20" y="112" font-family="Segoe UI, sans-serif" font-size="13" fill="#5b6573">0</text>
+    <text x="820" y="112" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="13" fill="#5b6573">nₛ − 1</text>
+    <path d="M560 92 V130" stroke="#8a5a1e" stroke-width="2" marker-end="url(#arr3)"/>
+    <text x="575" y="125" font-family="Segoe UI, sans-serif" font-size="12" fill="#8a5a1e">reduce modulo nᵣ</text>
+    <text x="20" y="168" font-family="Segoe UI, sans-serif" font-size="14" fill="#1e3a5f">Receiver’s smaller modulus: integers from 0 to nᵣ − 1  (nₛ &gt; nᵣ)</text>
+    <rect x="20" y="180" width="480" height="44" fill="#eef6f1" stroke="#1f5c45" stroke-width="2"/>
+    <rect x="300" y="188" width="120" height="28" fill="#1f5c45"/>
+    <text x="360" y="207" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" fill="#fffdf8">s mod nᵣ</text>
+    <text x="20" y="248" font-family="Segoe UI, sans-serif" font-size="13" fill="#5b6573">0</text>
+    <text x="500" y="248" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="13" fill="#5b6573">nᵣ − 1</text>
+    <text x="530" y="207" font-family="Georgia, serif" font-size="15" fill="#8a3b1e">s mod nᵣ ≠ s, so m cannot be recovered</text>
+    <line x1="500" y1="180" x2="500" y2="224" stroke="#8a3b1e" stroke-dasharray="4 3"/>
+    <defs>
+      <marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#8a5a1e"/></marker>
+    </defs>
+  </svg>
+  <figcaption id="mod-cap">Figure 2. The signed value s lives in a larger range than the receiver’s modulus. Reducing it modulo nᵣ loses information, so the receiver cannot uniquely reconstruct s or the original message.</figcaption>
+</figure>
+    <p>The receiver, after inverting the outer RSA layer with d<sub>r</sub>, therefore obtains</p>
+    <p class="eq">(m<sup>d<sub>s</sub></sup> mod n<sub>s</sub>) mod n<sub>r</sub>,</p>
+    <p>which is in general not equal to m<sup>d<sub>s</sub></sup> mod n<sub>s</sub>. Raising that reduced value to e<sub>s</sub> modulo n<sub>s</sub> does not recover m. The protocol therefore fails whenever the signature does not already lie in {0, 1, …, n<sub>r</sub> − 1}, which cannot be guaranteed if n<sub>s</sub> &gt; n<sub>r</sub>.</p>
+    <p class="ans">Answer: the signature modulo n<sub>s</sub> may not fit into the smaller modulus n<sub>r</sub>, so the receiver cannot uniquely recover the signed value or the plaintext.</p>
+    <div class="defence">
+      <p class="k">Defence</p>
+      <ul>
+        <li>Do not feed a raw signature into RSA encryption. Hash the report and use a standard signature scheme, then encrypt the report (or a session key) with a scheme that includes padding, such as RSA-OAEP (Moriarty et al., 2016; National Institute of Standards and Technology, 2023).</li>
+        <li>If a sign-then-encrypt construction is still used, enforce n<sub>s</sub> &lt; n<sub>r</sub>, or re-encode the signature so that it is strictly smaller than the encryption modulus.</li>
+        <li>On EdU Link, check both moduli when a parent account is created, and reject a combination that would make the signed report too large to encrypt.</li>
+      </ul>
+    </div>
+    <p><a href="references.html">Full reference list</a></p>
+
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>INT6182 Cyber Security and the Application in Education · Individual Assessment (30%) · SU JUNHUA (11750909).</p>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

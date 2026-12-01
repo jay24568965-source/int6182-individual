@@ -1,0 +1,173 @@
+/* INT6182 Individual Assessment — RSA website */
+:root{
+  --ink:#1c2430;
+  --muted:#5b6573;
+  --navy:#1e3a5f;
+  --navy-2:#16304d;
+  --accent:#8a5a1e;
+  --line:#d8d2c6;
+  --paper:#f6f3ec;
+  --card:#fffdf8;
+  --ok:#1f5c45;
+  --ok-bg:#eef6f1;
+  --warn:#8a3b1e;
+  --warn-bg:#f8f0ea;
+  --focus:#1e3a5f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Georgia,"Times New Roman",Times,serif;
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.65;
+  font-size:17px;
+}
+a{color:var(--accent)}
+a:focus-visible, button:focus-visible, input:focus-visible{
+  outline:3px solid var(--navy);
+  outline-offset:2px;
+}
+.skip{
+  position:absolute;left:-999px;top:0;
+  background:#fff;color:var(--navy);padding:.4rem .7rem;
+}
+.skip:focus{left:1rem;top:1rem;z-index:20}
+header.site{background:var(--navy);color:#f6f3ec;padding:1.15rem 0 1rem}
+header.site .wrap, footer .wrap, main.wrap{max-width:880px;margin:0 auto;padding:0 1.25rem}
+header.site p.kicker{
+  margin:0;
+  font-family:"Segoe UI",Calibri,sans-serif;
+  font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;opacity:.85;
+}
+header.site h1{margin:.3rem 0 0;font-size:1.5rem;font-weight:normal;line-height:1.3}
+header.site p.meta{margin:.4rem 0 0;font-size:.92rem;opacity:.92}
+nav{
+  background:var(--navy-2);
+  position:sticky;top:0;z-index:10;
+  border-bottom:3px solid var(--accent);
+}
+nav .wrap{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;padding:.55rem 1.25rem;max-width:880px;margin:0 auto}
+nav a{color:#f0e6d4;text-decoration:none;font-family:"Segoe UI",Calibri,sans-serif;font-size:.92rem}
+nav a:hover, nav a[aria-current="page"]{color:#fff;text-decoration:underline}
+main.wrap{padding:1.6rem 1.25rem 3rem}
+h2{color:var(--navy);font-size:1.38rem;margin:1.7rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h2:first-child{margin-top:.4rem}
+h3{color:var(--navy);font-size:1.13rem;margin:1.3rem 0 .45rem}
+p{margin:.65rem 0}
+.lead{font-size:1.08rem}
+.hook{
+  font-size:1.18rem;
+  color:var(--navy);
+  margin:.2rem 0 1rem;
+}
+.toc{
+  display:flex;flex-wrap:wrap;gap:.45rem;
+  margin:1rem 0 1.3rem;
+  padding:0;list-style:none;
+}
+.toc a{
+  display:inline-block;
+  font-family:"Segoe UI",Calibri,sans-serif;
+  font-size:.86rem;
+  text-decoration:none;
+  color:var(--navy);
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:.28rem .65rem;
+  border-radius:3px;
+}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.2rem 0}
+@media (max-width:700px){.cards{grid-template-columns:1fr}}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-top:4px solid var(--navy);
+  padding:1rem 1.05rem 1.15rem;
+  text-decoration:none;color:inherit;
+  display:block;
+}
+a.card:hover{border-top-color:var(--accent)}
+.card h3{margin-top:0}
+.card p{color:var(--muted);font-size:.95rem}
+.note,.cause,.defence,.scene{
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:.9rem 1.05rem;
+  margin:1rem 0;
+}
+.cause{border-left:4px solid var(--warn);background:var(--warn-bg)}
+.defence{border-left:4px solid var(--ok);background:var(--ok-bg)}
+.scene{border-left:4px solid var(--accent)}
+.note{border-left:4px solid var(--navy)}
+.k{
+  font-family:"Segoe UI",Calibri,sans-serif;
+  font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 .3rem;font-weight:600;
+}
+table{border-collapse:collapse;width:100%;margin:.8rem 0 1rem;font-size:.95rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:.42rem .55rem;text-align:left;vertical-align:top}
+th{background:#ece6d8;color:var(--navy);font-family:"Segoe UI",Calibri,sans-serif;font-weight:600}
+.eq,.mathblock{
+  display:block;background:#efeae0;padding:.75rem 1rem;margin:.7rem 0;
+  overflow-x:auto;font-family:Consolas,"Courier New",monospace;
+}
+code,.math{font-family:Consolas,"Courier New",monospace;font-size:.95em}
+ol.steps>li{margin:.4rem 0}
+.ans{font-weight:bold;color:var(--navy)}
+ul.refs{padding-left:1.3rem}
+ul.refs li{margin:.5rem 0}
+figure.diagram{
+  margin:1rem 0 1.2rem;
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:.85rem .8rem .5rem;
+}
+figure.diagram svg{display:block;width:100%;height:auto}
+figcaption{
+  font-family:"Segoe UI",Calibri,sans-serif;
+  font-size:.82rem;color:var(--muted);
+  margin:.45rem .2rem .15rem;
+}
+.demo{
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:1rem 1.05rem 1.1rem;
+  margin:1rem 0 1.2rem;
+}
+.demo h3{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.row label{font-family:"Segoe UI",Calibri,sans-serif;font-size:.95rem}
+.row input[type="number"]{
+  width:7rem;padding:.35rem .45rem;font-size:1rem;
+  border:1px solid var(--line);border-radius:3px;font-family:Consolas,"Courier New",monospace;
+}
+button, .presets button{
+  font-family:"Segoe UI",Calibri,sans-serif;
+  background:var(--navy);color:#f6f3ec;border:0;
+  padding:.4rem .75rem;border-radius:3px;cursor:pointer;font-size:.92rem;
+}
+button.secondary{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.presets button{background:#ece6d8;color:var(--navy)}
+.presets button:hover, button:hover{filter:brightness(1.05)}
+.out{
+  margin-top:.75rem;padding:.7rem .8rem;
+  background:#efeae0;min-height:2.4rem;
+  font-family:"Segoe UI",Calibri,sans-serif;font-size:.95rem;
+}
+.out.bad{background:var(--warn-bg);border-left:4px solid var(--warn)}
+.out.good{background:var(--ok-bg);border-left:4px solid var(--ok)}
+.stepbox{
+  font-family:Consolas,"Courier New",monospace;
+  background:#efeae0;padding:.8rem 1rem;margin:.6rem 0 0;min-height:4.8rem;
+}
+.stepbox .dim{opacity:.45}
+.qid{scroll-margin-top:3.2rem}
+footer{border-top:1px solid var(--line);padding:1.2rem 0 2rem;color:var(--muted);font-size:.88rem}
+@media print{
+  nav, .demo, .skip{display:none !important}
+  header.site, .cause, .defence, .scene, .card, figure.diagram{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}

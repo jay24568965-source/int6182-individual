@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — INT6182 Individual Assessment</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site">
+    <div class="wrap">
+      <p class="kicker">The Education University of Hong Kong · Department of Mathematics and Information Technology</p>
+      <h1>When an RSA key goes wrong in a school system</h1>
+      <p class="meta">INT6182 Individual Assessment · Problem 1: RSA · SU JUNHUA · Student ID 11750909</p>
+    </div>
+  </header>
+  <nav aria-label="Main">
+    <div class="wrap">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="problem1-rsa.html">Problem 1: RSA</a>
+      <a href="references.html">References</a>
+    </div>
+  </nav>
+  <main class="wrap" id="content">
+    <p class="hook">If a school signs a term report and then encrypts it to a parent, one wrong choice in RSA can stop the key from existing at all—or make the signed report impossible to recover.</p>
+    <p class="lead">This website explains that cybersecurity problem with Problem 1 (RSA) from the INT6182 individual assessment. The answers were worked out first; the pages then show the cause of each failure, the mathematical steps, and practical defences, following a STEM method (Li, 2026b; Rivest et al., 1978).</p>
+    <div class="scene">
+      <p class="k">An education scenario used throughout the site</p>
+      <p>Imagine a fictional campus service, <strong>EdU Link</strong>, that sends term reports to parents. The school signs each report with its private key so the parent can be sure it came from the school, then encrypts the signed report with the parent’s public key so that only that family can read it. The four RSA questions on this site are the design mistakes that would break such a service—and the defences a school IT team should put in place.</p>
+    </div>
+    <div class="note">
+      <p class="k">STEM method</p>
+      <p><strong>Science:</strong> what fails in a school reporting system when an RSA parameter or protocol is wrong, and why.<br>
+      <strong>Technology:</strong> RSA key generation, the Extended Euclid algorithm, repeated squaring, and sign-then-encrypt (Li, 2026a, 2026b).<br>
+      <strong>Engineering:</strong> complete calculations with the given parameters, interactive checks, and defences that would be used in practice, including standard padding (Moriarty et al., 2016).<br>
+      <strong>Mathematics:</strong> coprimeness, modular inverses, and modular exponentiation.</p>
+    </div>
+    <div class="cards">
+      <a class="card" href="problem1-rsa.html#q1">
+        <h3>(1) An even public exponent</h3>
+        <p>If the school chose e = 2, the reporting key could not be created, because d would not exist.</p>
+      </a>
+      <a class="card" href="problem1-rsa.html#q2">
+        <h3>(2) How to obtain d</h3>
+        <p>The Extended Euclid algorithm, with a = e and b = (p − 1)(q − 1), returns the private exponent as x.</p>
+      </a>
+      <a class="card" href="problem1-rsa.html#q3">
+        <h3>(3) A worked encrypt–decrypt example</h3>
+        <p>With p = 31, q = 11, e = 7, d = 43 and M = 4, repeated squaring gives C = 16 and recovers M = 4.</p>
+      </a>
+      <a class="card" href="problem1-rsa.html#q4">
+        <h3>(4) Sign-then-encrypt when n<sub>s</sub> &gt; n<sub>r</sub></h3>
+        <p>If the school’s modulus is larger than the parent’s, the signed report may not fit, and the parent cannot read it.</p>
+      </a>
+    </div>
+    <p><a href="problem1-rsa.html">Open the full RSA explanations, diagrams and interactive checks.</a></p>
+
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>INT6182 Cyber Security and the Application in Education · Individual Assessment (30%) · SU JUNHUA (11750909).</p>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
